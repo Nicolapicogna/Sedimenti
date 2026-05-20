@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sedimenti</title>
+<meta name="description" content="Playlist Qobuz dai tuoi ascolti reali">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Sedimenti&quot;,&quot;short_name&quot;:&quot;Sedimenti&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#ffffff&quot;,&quot;theme_color&quot;:&quot;#E8173A&quot;}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8173A;
+    --red-pale: #fdf0f2;
+    --red-mid: #f9c5cd;
+    --ink: #111111;
+    --ink-2: #444444;
+    --ink-3: #888888;
+    --border: #e5e5e5;
+    --bg: #ffffff;
+    --bg-2: #f7f7f7;
+    --radius: 6px;
+    --transition: 180ms ease;
+    --font: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .wordmark {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wordmark-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+  .auth-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .auth-status {
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .auth-status.ok { color: #1a7a3c; }
+  .btn-link {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--red);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 0;
+  }
+  @media (max-width: 680px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .result-panel { min-height: 400px; }
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Segmented controls */
+  .seg {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .seg input[type=radio] { display: none; }
+  .seg label {
+    flex: 1;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-2);
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    transition: background var(--transition), color var(--transition);
+    user-select: none;
+  }
+  .seg label:last-child { border-right: none; }
+  .seg input[type=radio]:checked + label {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Number input */
+  .num-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .num-row input[type=number] {
+    font-family: var(--font);
+    width: 72px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .num-row input[type=number]:focus { outline: 2px solid var(--red); border-color: transparent; }
+  .num-hint { font-size: 12px; color: var(--ink-3); }
+
+  /* Arousal cards */
+  .arousal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .arousal-opt input[type=radio] { display: none; }
+  .arousal-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .arousal-opt input[type=radio]:checked + .arousal-card {
+    border-color: var(--red);
+    background: var(--red-pale);
+  }
+  .arousal-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .arousal-text strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .arousal-text span {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-text { font-size: 13px; font-weight: 500; }
+  .toggle-sub { font-size: 11.5px; color: var(--ink-3); }
+  .toggle-switch {
+    position: relative;
+    width: 36px; height: 20px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { display: none; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    border-radius: 20px;
+    background: var(--border);
+    transition: background var(--transition);
+    cursor: pointer;
+  }
+  .toggle-slider::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px; left: 3px;
+    transition: transform var(--transition);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .toggle-switch input:checked + .toggle-slider { background: var(--red); }
+  .toggle-switch input:checked + .toggle-slider::after { transform: translateX(16px); }
+
+  /* Generate button */
+  .btn-generate {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #fff;
+    background: var(--red);
+    border: none;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: opacity var(--transition), transform var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .btn-generate:hover:not(:disabled) { opacity: .88; }
+  .btn-generate:active:not(:disabled) { transform: scale(.98); }
+  .btn-generate:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ── Result panel ── */
+  .result-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .result-inner {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  /* Empty / loading states */
+  .state-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 300px;
+    gap: 12px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .state-empty svg { opacity: .25; }
+  .state-empty p { font-size: 14px; max-width: 240px; line-height: 1.6; }
+
+  /* Progress steps */
+  .progress-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-3);
+    transition: color .2s;
+  }
+  .progress-step.active { color: var(--ink); font-weight: 500; }
+  .progress-step.done { color: #1a7a3c; }
+  .step-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background .2s;
+  }
+  .progress-step.active .step-dot { background: var(--red); }
+  .progress-step.done .step-dot { background: #1a7a3c; }
+
+  /* Playlist header */
+  .playlist-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .playlist-meta h2 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .playlist-meta p {
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .btn-save {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+    background: var(--red-pale);
+    border: 1.5px solid var(--red-mid);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity var(--transition);
+    white-space: nowrap;
+  }
+  .btn-save:hover:not(:disabled) { opacity: .78; }
+  .btn-save:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Track list */
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .track-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+  .track-item:last-child { border-bottom: none; }
+  .track-item:hover { background: var(--bg-2); }
+  .track-num {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .track-info strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .track-info span {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .track-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--bg-2);
+    color: var(--ink-3);
+    white-space: nowrap;
+    border: 1px solid var(--border);
+  }
+
+  /* Cluster divider */
+  .cluster-divider {
+    padding: 6px 14px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    background: var(--red-pale);
+    border-bottom: 1px solid var(--red-mid);
+  }
+
+  /* Save result */
+  .save-result {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .save-result.ok { background: #f0faf4; color: #1a7a3c; border: 1px solid #b3dfc4; }
+  .save-result.err { background: #fdf0f2; color: var(--red); border: 1px solid var(--red-mid); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 28px 24px;
+    width: 340px;
+    max-width: 95vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,.18);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .modal h3 { font-size: 16px; font-weight: 600; }
+  .modal p { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  .modal input[type=text], .modal input[type=password] {
+    font-family: var(--font);
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .modal input:focus { outline: 2px solid var(--red); border-color: transparent; }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-primary {
+    font-family: var(--font);
+    font-size: 13px; font-weight: 600;
+    color: #fff; background: var(--red);
+    border: none; border-radius: var(--radius);
+    padding: 9px 20px; cursor: pointer; flex: 1;
+    transition: opacity var(--transition);
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary {
+    font-family: var(--font);
+    font-size: 13px; font-weight: 500;
+    color: var(--ink-2); background: var(--bg-2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 9px 16px; cursor: pointer;
+    transition: opacity var(--transition);
+  }
+  .btn-secondary:hover { opacity: .75; }
+
+  /* Spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  .generating .spinner { display: block; }
+  .generating .btn-label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Auth modal -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <h3>Connetti Qobuz</h3>
+    <p>Inserisci il tuo App ID Qobuz e il token di autenticazione utente. I dati restano in memoria locale, mai trasmessi altrove.</p>
+    <input type="text" id="inputAppId" placeholder="App ID (es. 950096963)" autocomplete="off">
+    <input type="password" id="inputToken" placeholder="X-User-Auth-Token">
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveAuth()">Connetti</button>
+      <button class="btn-secondary" onclick="closeModal()">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="wordmark">
+    <div class="wordmark-dot"></div>
+    Sedimenti
+  </div>
+  <div class="auth-area">
+    <span class="auth-status" id="authStatus">Non connesso</span>
+    <button class="btn-link" id="authBtn" onclick="openModal()">Connetti</button>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Sorgente -->
+    <div class="field-group">
+      <div class="field-label">Sorgente</div>
+      <div class="seg">
+        <input type="radio" name="source" id="srcFav" value="favorites" checked>
+        <label for="srcFav">Preferiti</label>
+        <input type="radio" name="source" id="srcHist" value="history" disabled>
+        <label for="srcHist" style="opacity:.4;cursor:not-allowed" title="In arrivo">Cronologia</label>
+      </div>
+    </div>
+
+    <!-- Finestra -->
+    <div class="field-group">
+      <div class="field-label">Finestra temporale</div>
+      <div class="seg">
+        <input type="radio" name="window" id="w7" value="7" checked>
+        <label for="w7">7g</label>
+        <input type="radio" name="window" id="w30" value="30">
+        <label for="w30">30g</label>
+        <input type="radio" name="window" id="w90" value="90">
+        <label for="w90">90g</label>
+        <input type="radio" name="window" id="wAll" value="0">
+        <label for="wAll">Tutto</label>
+      </div>
+    </div>
+
+    <!-- Numero brani -->
+    <div class="field-group">
+      <div class="field-label">Brani in playlist</div>
+      <div class="num-row">
+        <input type="number" id="trackCount" value="20" min="5" max="100">
+        <span class="num-hint">tra 5 e 100</span>
+      </div>
+    </div>
+
+    <!-- Arousal -->
+    <div class="field-group">
+      <div class="field-label">Contesto / Arousal</div>
+      <div class="arousal-grid">
+
+        <div class="arousal-opt">
+          <input type="radio" name="arousal" id="a1" value="quiete" checked>
+          <label class="arousal-card" for="a1">
+            <svg class="arousal-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="10" cy="10" r="7" stroke-opacity=".3"/>
+              <circle cx="10" cy="10" r="3"/>
+            </svg>
+            <div class="arousal-text">
+              <strong>Quiete</strong>
+              <span>Meditativo, drone, ambient profondo</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="arousal-opt">
+          <input type="radio" name="arousal" id="a2" value="disteso">
+          <label class="arousal-card" for="a2">
+            <svg class="arousal-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M3 13 Q7 9 10 11 Q13 13 17 8" stroke-linecap="round"/>
+            </svg>
+            <div class="arousal-text">
+              <strong>Disteso</strong>
+              <span>Jazz morbido, folk, rilassato</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="arousal-opt">
+          <input type="radio" name="arousal" id="a3" value="fluente">
+          <label class="arousal-card" for="a3">
+            <svg class="arousal-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M3 10 Q6 6 10 10 Q14 14 17 10" stroke-linecap="round"/>
+            </svg>
+            <div class="arousal-text">
+              <strong>Fluente</strong>
+              <span>Concentrazione, post-rock leggero</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="arousal-opt">
+          <input type="radio" name="arousal" id="a4" value="vivace">
+          <label class="arousal-card" for="a4">
+            <svg class="arousal-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M3 14 L7 6 L11 11 L14 7 L17 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="arousal-text">
+              <strong>Vivace</strong>
+              <span>Energia positiva, ritmo chiaro</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="arousal-opt">
+          <input type="radio" name="arousal" id="a5" value="intenso">
+          <label class="arousal-card" for="a5">
+            <svg class="arousal-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M10 3 L12 8 L17 8 L13 12 L15 17 L10 14 L5 17 L7 12 L3 8 L8 8 Z" stroke-linejoin="round"/>
+            </svg>
+            <div class="arousal-text">
+              <strong>Intenso</strong>
+              <span>Alta energia, tensione, drive</span>
+            </div>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Affinità toggle -->
+    <div class="field-group">
+      <label class="toggle-row" for="affToggle">
+        <div>
+          <div class="toggle-text">Raggruppamento affinità</div>
+          <div class="toggle-sub">Micro-cluster coerenti invece di shuffle</div>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="affToggle" checked>
+          <div class="toggle-slider"></div>
+        </div>
+      </label>
+    </div>
+
+    <!-- Modello -->
+    <div class="field-group">
+      <div class="field-label">Modello Claude</div>
+      <div class="seg">
+        <input type="radio" name="model" id="mHaiku" value="claude-haiku-4-5-20251001" checked>
+        <label for="mHaiku">Haiku</label>
+        <input type="radio" name="model" id="mSonnet" value="claude-sonnet-4-20250514">
+        <label for="mSonnet">Sonnet</label>
+      </div>
+    </div>
+
+    <!-- Generate -->
+    <button class="btn-generate" id="generateBtn" onclick="generate()" disabled>
+      <span class="btn-label">Genera playlist</span>
+      <div class="spinner"></div>
+    </button>
+
+  </aside>
+
+  <!-- Result panel -->
+  <section class="result-panel">
+    <div class="result-inner" id="resultInner">
+      <div class="state-empty" id="stateEmpty">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="24" cy="24" r="18"/>
+          <path d="M16 24 Q20 18 24 22 Q28 26 32 20"/>
+          <circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/>
+        </svg>
+        <p>Connetti Qobuz e scegli i parametri per generare la tua playlist</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────
+const PROXY = 'https://qobuz-proxy.nicola-two.workers.dev';
+const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages';
+const PLAYLIST_NAME = 'Sedimenti';
+
+// ── Auth state ───────────────────────────────────────────────────
+let appId = localStorage.getItem('sed_appId') || '';
+let userToken = localStorage.getItem('sed_token') || '';
+
+function updateAuthUI() {
+  const status = document.getElementById('authStatus');
+  const btn = document.getElementById('authBtn');
+  const genBtn = document.getElementById('generateBtn');
+  if (appId && userToken) {
+    status.textContent = 'Connesso';
+    status.className = 'auth-status ok';
+    btn.textContent = 'Cambia';
+    genBtn.disabled = false;
+  } else {
+    status.textContent = 'Non connesso';
+    status.className = 'auth-status';
+    btn.textContent = 'Connetti';
+    genBtn.disabled = true;
+  }
+}
+
+function openModal() {
+  document.getElementById('inputAppId').value = appId;
+  document.getElementById('inputToken').value = userToken;
+  document.getElementById('authModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('authModal').classList.remove('open');
+}
+function saveAuth() {
+  appId = document.getElementById('inputAppId').value.trim();
+  userToken = document.getElementById('inputToken').value.trim();
+  if (!appId || !userToken) { alert('Inserisci App ID e token.'); return; }
+  localStorage.setItem('sed_appId', appId);
+  localStorage.setItem('sed_token', userToken);
+  closeModal();
+  updateAuthUI();
+}
+
+updateAuthUI();
+
+// ── Qobuz API via proxy ──────────────────────────────────────────
+async function qobuzGet(path) {
+  const url = `${PROXY}${path}`;
+  const res = await fetch(url, {
+    headers: {
+      'X-App-Id': appId,
+      'X-User-Auth-Token': userToken,
+    }
+  });
+  if (!res.ok) throw new Error(`Qobuz ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+// Recupera i preferiti (favorites) con paginazione
+async function fetchFavorites(windowDays, maxItems = 500) {
+  const limit = 50;
+  let offset = 0;
+  let all = [];
+  const cutoff = windowDays > 0 ? (Date.now() / 1000) - (windowDays * 86400) : 0;
+
+  while (true) {
+    const data = await qobuzGet(`/favorite/getUserFavorites?type=tracks&limit=${limit}&offset=${offset}&app_id=${appId}`);
+    const tracks = data.tracks?.items || [];
+    if (tracks.length === 0) break;
+
+    for (const t of tracks) {
+      const added = t.favorited_at || t.created_at || 0;
+      if (cutoff > 0 && added < cutoff) { offset = Infinity; break; }
+      all.push(t);
+      if (all.length >= maxItems) { offset = Infinity; break; }
+    }
+    if (offset === Infinity || tracks.length < limit) break;
+    offset += limit;
+  }
+  return all;
+}
+
+// ── Claude filtering + sequencing ────────────────────────────────
+async function claudeFilterAndSequence(tracks, arousal, affinity, targetCount) {
+  const arousalDesc = {
+    quiete:  'meditative, drone, deep ambient, minimal, very low energy, introspective',
+    disteso: 'relaxed but present, soft jazz, folk, acoustic, gentle, calm',
+    fluente: 'flowing, focus-friendly, light post-rock, moderate energy, non-intrusive',
+    vivace:  'positive energy, clear rhythm, upbeat, accessible, bright',
+    intenso: 'high energy, tension, drive, intense, powerful, demanding'
+  };
+
+  // Compact track list for prompt
+  const trackList = tracks.map((t, i) => {
+    const artist = t.performer?.name || t.album?.artist?.name || 'Unknown';
+    const album = t.album?.title || '';
+    const genre = t.album?.genre?.name || '';
+    const duration = t.duration ? `${Math.floor(t.duration/60)}:${String(t.duration%60).padStart(2,'0')}` : '';
+    return `${i}|${t.id}|${t.title}|${artist}|${album}|${genre}|${duration}`;
+  }).join('\n');
+
+  const systemPrompt = `You are a music curator assistant. You receive a list of Qobuz tracks and return a curated, sequenced playlist as JSON. Return ONLY valid JSON, no markdown, no explanation.`;
+
+  const userPrompt = `From the track list below, select exactly ${targetCount} tracks that best match the arousal context: "${arousal}" (${arousalDesc[arousal]}).
+
+${affinity ? 'Group them into micro-clusters of 2-5 tracks with sonic/genre affinity. Order clusters for a coherent listening arc. Provide a short cluster label (2-4 words, Italian) for each cluster.' : 'Sequence them for smooth listening without clustering.'}
+
+Track list (index|qobuz_id|title|artist|album|genre|duration):
+${trackList}
+
+Return JSON with this exact structure:
+{
+  "total_source": ${tracks.length},
+  "selected": ${targetCount},
+  "arousal": "${arousal}",
+  "affinity": ${affinity},
+  "clusters": [
+    {
+      "label": "Cluster label (Italian, omit if affinity=false, use single cluster with label null if false)",
+      "tracks": [
+        {"index": 0, "id": "...", "title": "...", "artist": "...", "album": "...", "duration": "..."}
+      ]
+    }
+  ]
+}`;
+
+  const res = await fetch(ANTHROPIC_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: document.querySelector('input[name=model]:checked').value,
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+
+  if (!res.ok) throw new Error(`API Claude: ${res.status}`);
+  const data = await res.json();
+  const text = data.content?.[0]?.text || '';
+  const clean = text.replace(/```json|```/g, '').trim();
+  return JSON.parse(clean);
+}
+
+// ── Save to Qobuz ─────────────────────────────────────────────────
+async function saveToQobuz(trackIds) {
+  // Find existing playlist named PLAYLIST_NAME
+  const existing = await qobuzGet(`/playlist/getUserPlaylists?limit=100&offset=0&app_id=${appId}`);
+  const playlists = existing.playlists?.items || [];
+  const found = playlists.find(p => p.name === PLAYLIST_NAME);
+
+  let playlistId;
+
+  if (found) {
+    playlistId = found.id;
+    // Clear existing tracks
+    const tracksData = await qobuzGet(`/playlist/get?playlist_id=${playlistId}&extra=tracks&limit=500&app_id=${appId}`);
+    const existingTracks = tracksData.tracks?.items || [];
+    if (existingTracks.length > 0) {
+      const trackIdsToDelete = existingTracks.map(t => t.id).join(',');
+      await fetch(`${PROXY}/playlist/deleteTracks?playlist_id=${playlistId}&track_ids=${trackIdsToDelete}&app_id=${appId}`, {
+        method: 'GET',
+        headers: { 'X-App-Id': appId, 'X-User-Auth-Token': userToken }
+      });
+    }
+  } else {
+    // Create new playlist
+    const created = await fetch(`${PROXY}/playlist/create?name=${encodeURIComponent(PLAYLIST_NAME)}&is_public=false&app_id=${appId}`, {
+      method: 'GET',
+      headers: { 'X-App-Id': appId, 'X-User-Auth-Token': userToken }
+    });
+    const createdData = await created.json();
+    playlistId = createdData.id;
+  }
+
+  // Add tracks in order
+  const ids = trackIds.join(',');
+  await fetch(`${PROXY}/playlist/addTracks?playlist_id=${playlistId}&track_ids=${ids}&app_id=${appId}`, {
+    method: 'GET',
+    headers: { 'X-App-Id': appId, 'X-User-Auth-Token': userToken }
+  });
+
+  return playlistId;
+}
+
+// ── UI helpers ────────────────────────────────────────────────────
+function setStep(steps, activeIndex) {
+  steps.forEach((s, i) => {
+    const el = document.getElementById(`step${i}`);
+    if (!el) return;
+    el.className = 'progress-step' + (i < activeIndex ? ' done' : i === activeIndex ? ' active' : '');
+  });
+}
+
+function renderResult(result, rawTracks) {
+  const arousal = document.querySelector('input[name=arousal]:checked').value;
+  const affinity = document.getElementById('affToggle').checked;
+  const windowVal = document.querySelector('input[name=window]:checked').value;
+  const windowLabel = windowVal === '0' ? 'tutto' : `${windowVal}g`;
+
+  const ri = document.getElementById('resultInner');
+
+  // Build ordered track list from clusters
+  const allTracks = [];
+  result.clusters.forEach(cl => { cl.tracks.forEach(t => allTracks.push({ ...t, cluster: cl.label })); });
+  const trackIds = allTracks.map(t => t.id);
+
+  let html = `
+    <div class="progress-steps" id="progressSteps" style="display:none"></div>
+    <div class="playlist-header">
+      <div class="playlist-meta">
+        <h2>${PLAYLIST_NAME}</h2>
+        <p>${allTracks.length} brani &middot; ${arousal} &middot; ${windowLabel} &middot; ${result.total_source} sorgente</p>
+      </div>
+      <button class="btn-save" id="saveBtn" onclick="doSave(${JSON.stringify(trackIds).replace(/"/g,"&quot;")})">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2 12V3l3-1h5l2 2v8" stroke-linejoin="round"/>
+          <rect x="4" y="7" width="6" height="5" rx=".5"/>
+          <rect x="4" y="2" width="5" height="3" rx=".5"/>
+        </svg>
+        Salva su Qobuz
+      </button>
+    </div>
+    <div class="track-list">`;
+
+  let num = 1;
+  result.clusters.forEach(cl => {
+    if (affinity && cl.label) {
+      html += `<div class="cluster-divider">${cl.label}</div>`;
+    }
+    cl.tracks.forEach(t => {
+      html += `
+        <div class="track-item">
+          <span class="track-num">${num++}</span>
+          <div class="track-info">
+            <strong>${esc(t.title)}</strong>
+            <span>${esc(t.artist)}${t.album ? ' &middot; ' + esc(t.album) : ''}</span>
+          </div>
+          ${t.duration ? `<span class="track-tag">${esc(t.duration)}</span>` : ''}
+        </div>`;
+    });
+  });
+
+  html += `</div><div id="saveResult"></div>`;
+  ri.innerHTML = html;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Generate ──────────────────────────────────────────────────────
+let lastResult = null;
+let lastTrackIds = null;
+
+async function generate() {
+  const btn = document.getElementById('generateBtn');
+  const ri = document.getElementById('resultInner');
+
+  const windowDays = parseInt(document.querySelector('input[name=window]:checked').value);
+  const targetCount = parseInt(document.getElementById('trackCount').value);
+  const arousal = document.querySelector('input[name=arousal]:checked').value;
+  const affinity = document.getElementById('affToggle').checked;
+
+  btn.classList.add('generating');
+  btn.disabled = true;
+
+  const stepDefs = ['Recupero preferiti da Qobuz…', 'Filtro e sequenziamento con Claude…', 'Playlist pronta'];
+
+  ri.innerHTML = `
+    <div class="progress-steps" id="progressSteps">
+      ${stepDefs.map((s,i) => `<div class="progress-step" id="step${i}"><div class="step-dot"></div>${s}</div>`).join('')}
+    </div>`;
+
+  try {
+    setStep(stepDefs, 0);
+    const rawTracks = await fetchFavorites(windowDays, 500);
+    if (rawTracks.length === 0) throw new Error('Nessun preferito trovato nella finestra temporale selezionata.');
+
+    setStep(stepDefs, 1);
+    const result = await claudeFilterAndSequence(rawTracks, arousal, affinity, Math.min(targetCount, rawTracks.length));
+
+    setStep(stepDefs, 2);
+    lastResult = result;
+    renderResult(result, rawTracks);
+
+  } catch (err) {
+    ri.innerHTML = `<div class="state-empty"><p style="color:var(--red)">${esc(err.message)}</p></div>`;
+  } finally {
+    btn.classList.remove('generating');
+    btn.disabled = false;
+  }
+}
+
+async function doSave(trackIds) {
+  const saveBtn = document.getElementById('saveBtn');
+  const saveResult = document.getElementById('saveResult');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Salvataggio…';
+
+  try {
+    const playlistId = await saveToQobuz(trackIds);
+    saveResult.className = 'save-result ok';
+    saveResult.textContent = `✓ Playlist "${PLAYLIST_NAME}" salvata su Qobuz (ID ${playlistId})`;
+  } catch (err) {
+    saveResult.className = 'save-result err';
+    saveResult.textContent = `Errore: ${err.message}`;
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Riprova';
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('authModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
